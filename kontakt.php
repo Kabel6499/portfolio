@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-$contactApiBearer = '';
-$envFile = '/root/portfolio/.env';
+$contactApiBearer = (string)(getenv('CONTACT_API_BEARER') ?: '');
+$envFile = getenv('PORTFOLIO_ENV_FILE') ?: '/root/portfolio/.env';
 
 if (file_exists($envFile)) {
   foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
