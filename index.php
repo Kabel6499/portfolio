@@ -1,3 +1,16 @@
+<?php
+// Clean URLs (/impressum -> impressum.php) for servers without .htaccess support,
+// e.g. Caddy/FrankenPHP, which fall back to index.php for unknown paths.
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+if (preg_match('#^/([a-z0-9-]+)/?$#i', $requestPath, $routeMatch) && strtolower($routeMatch[1]) !== 'index') {
+  $routeFile = __DIR__ . '/' . $routeMatch[1] . '.php';
+  if (is_file($routeFile)) {
+    require $routeFile;
+    exit;
+  }
+  http_response_code(404);
+}
+?>
 <!DOCTYPE html>
 <html lang="de" data-theme="dark">
 <head>

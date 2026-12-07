@@ -63,8 +63,20 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 
-$envFile = '/root/portfolio/.env';
+$envFile = getenv('PORTFOLIO_ENV_FILE') ?: '/root/portfolio/.env';
 $env = loadEnvFile($envFile);
+
+// Fall back to real environment variables (e.g. set in Coolify/Docker).
+foreach (['CONTACT_API_BEARER', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'SMTP_PORT', 'MAIL_FROM', 'MAIL_FROM_NAME', 'MAIL_TO'] as $envKey) {
+  if (!isset($env[$envKey])) {
+    $envValue = getenv($envKey);
+    if ($envValue !== false && $envValue !== '') {
+      $env[$envKey] = $envValue;
+      $_ENV[$envKey] = $envValue;
+    }
+  }
+}
+
 if ($env === []) {
   http_response_code(500);
   echo json_encode(['success' => false, 'message' => 'Server configuration missing.']);
